@@ -1,0 +1,171 @@
+name: fanzone
+
+x-java: &java
+  init: true
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/ready"]
+    interval: 10s
+    timeout: 5s
+    retries: 6
+    start_period: 15s
+
+x-build: &java-build
+  context: .
+  dockerfile: services/Dockerfile
+
+x-db-ready: &db-ready
+  mysql:
+    condition: service_healthy
+
+x-events-ready: &events-ready
+  <<: *db-ready
+  rabbitmq:
+    condition: service_healthy
+
+x-broker-env: &broker-env
+  AMQP_HOST: rabbitmq
+  AMQP_USER: fanzone
+  AMQP_PASSWORD: fanzone-demo-broker
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FANZONE_HTTPS_PORT:-8443}:443"
+    volumes:
+      - frontend-tls:/etc/fanzone/tls
+    depends_on:
+      account:
+        condition: service_healthy
+      booking:
+        condition: service_healthy
+      payment:
+        condition: service_healthy
+      ticketing:
+        condition: service_healthy
+      notification:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-check-certificate", "-q", "-O", "/dev/null", "https://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  account:
+    <<: *java
+    build: {<<: *java-build, target: account}
+    depends_on: *db-ready
+    volumes:
+      - ./infra/account/demo-accounts.json:/run/fanzone/accounts.json:ro
+    environment:
+      ACCOUNT_SEED_FILE: /run/fanzone/accounts.json
+      DB_NAME: account_db
+      DB_USER: account_app
+      DB_PASSWORD: fanzone-demo-account
+      INTERNAL_TOKEN: fanzone-local-phase2-service-token
+
+  booking:
+    <<: *java
+    build: {<<: *java-build, target: booking}
+    depends_on:
+      <<: *events-ready
+      account:
+        condition: service_healthy
+    environment:
+      <<: *broker-env
+      DB_NAME: booking_db
+      DB_USER: booking_app
+      DB_PASSWORD: fanzone-demo-booking
+      INTERNAL_TOKEN: fanzone-local-phase2-service-token
+      PAYMENT_INTERNAL_TOKEN: fanzone-local-booking-payment
+      BOOKING_MAIL_TOKEN: fanzone-local-booking-mail
+
+  payment:
+    <<: *java
+    build: {<<: *java-build, target: payment}
+    depends_on: *events-ready
+    environment:
+      <<: *broker-env
+      DB_NAME: payment_db
+      DB_USER: payment_app
+      DB_PASSWORD: fanzone-demo-payment
+      INTERNAL_TOKEN: fanzone-local-phase2-service-token
+      PAYMENT_INTERNAL_TOKEN: fanzone-local-booking-payment
+
+  ticketing:
+    <<: *java
+    build: {<<: *java-build, target: ticketing}
+    depends_on: *events-ready
+    environment:
+      <<: *broker-env
+      DB_NAME: ticketing_db
+      DB_USER: ticketing_app
+      DB_PASSWORD: fanzone-demo-ticketing
+      INTERNAL_TOKEN: fanzone-local-phase2-service-token
+      TICKET_MAIL_TOKEN: fanzone-local-ticket-mail
+      GATE_A_KEY: "0000"
+      GATE_B_KEY: "1111"
+
+  notification:
+    <<: *java
+    build: {<<: *java-build, target: notification}
+    depends_on:
+      <<: *events-ready
+      mailpit:
+        condition: service_started
+      account:
+        condition: service_healthy
+    environment:
+      <<: *broker-env
+      DB_NAME: notification_db
+      DB_USER: notification_app
+      DB_PASSWORD: fanzone-demo-notification
+      INTERNAL_TOKEN: fanzone-local-phase2-service-token
+      TICKET_MAIL_TOKEN: fanzone-local-ticket-mail
+      BOOKING_MAIL_TOKEN: fanzone-local-booking-mail
+      PUBLIC_URL: https://localhost:${FANZONE_HTTPS_PORT:-8443}
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: fanzone-demo-root
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infra/mysql/01-databases.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 15s
+
+  rabbitmq:
+    image: rabbitmq:4.2-management
+    hostname: fanzone-broker
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: fanzone
+      RABBITMQ_DEFAULT_PASS: fanzone-demo-broker
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+
+  mailpit:
+    image: axllent/mailpit:v1.27.10
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FANZONE_MAIL_PORT:-8025}:8025"
+
+volumes:
+  mysql-data:
+  rabbit-data:
+  frontend-tls:

@@ -1,0 +1,11 @@
+services:
+  notification:
+    environment:
+      FANZONE_EMAIL_CONFIG: /run/fanzone/smtp.env
+    volumes:
+      - type: bind
+        source: "${LOCALAPPDATA:?}/FanZone/private/smtp.env"
+        target: /run/fanzone/smtp.env
+        read_only: true
+        bind:
+          create_host_path: false

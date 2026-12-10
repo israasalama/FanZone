@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FanZone event envelope v1",
+  "type": "object",
+  "required": ["eventId", "eventType", "version", "occurredAt", "correlationId", "producer", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string", "pattern": "^[A-Z][A-Za-z]+$" },
+    "version": { "const": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": "string", "pattern": "^[a-zA-Z0-9._-]{1,80}$" },
+    "producer": { "enum": ["account", "booking", "payment", "ticketing", "notification"] },
+    "payload": { "type": "object" }
+  },
+  "additionalProperties": false
+}
