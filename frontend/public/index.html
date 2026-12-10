@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101014">
+    <meta name="description" content="Find your match, explore the stadium, and reserve a view of the pitch with FanZone.">
+    <title>FanZone | Egyptian football tickets</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="importmap">
+        {"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}
+    </script>
+    <script type="module" src="/app.js"></script>
+</head>
+<body>
+    <a class="skip-link" id="skip-link" href="#match-catalogue">Skip to matches</a>
+    <header class="site-header">
+        <div class="site-frame header-inner">
+            <a class="brand" href="/" aria-label="FanZone home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-word">FAN<span>ZONE</span></span></a>
+            <nav class="header-nav" aria-label="FanZone">
+                <a href="/#match-catalogue">Matches</a>
+                <a id="workspace-link" href="#workspace" hidden>My bookings</a>
+                <a href="/tickets.html">My tickets</a>
+                <a id="admin-link" href="#admin" hidden>Admin</a>
+                <span id="account-label" class="account-label" hidden></span>
+                <button id="sign-in" class="button compact" type="button">Sign in</button>
+                <button id="sign-out" class="button compact secondary" type="button" hidden>Sign out</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="home-hero" id="home-hero" aria-labelledby="home-title">
+            <div class="home-hero-inner site-frame">
+                <p class="eyebrow">Egyptian football</p>
+                <h1 id="home-title">The roar starts <em>here.</em></h1>
+                <p class="hero-description">Find your match, step inside the stadium, and pick your view of the pitch.</p>
+                <a class="button hero-button" href="#match-catalogue">Explore matches <span aria-hidden="true">↗</span></a>
+            </div>
+        </section>
+        <div class="site-frame">
+        <section class="match-catalogue" id="match-catalogue" aria-labelledby="catalogue-title">
+            <div class="section-heading catalogue-heading">
+                <div><p class="eyebrow">Egyptian League</p><h2 id="catalogue-title">Upcoming matches</h2></div>
+                <p class="catalogue-note" id="catalogue-note" role="status">Loading fixtures…</p>
+            </div>
+            <div class="match-cards" id="match-cards" aria-busy="true"></div>
+        </section>
+        <div class="catalogue-bar">
+            <a class="back-link" href="/#match-catalogue"><span aria-hidden="true">←</span> All matches</a>
+            <div class="fixture-picker"><label for="match-select">Switch fixture</label>
+            <select id="match-select" aria-label="Choose a match" disabled><option>Loading matches…</option></select></div>
+        </div>
+        <section id="fixture" class="fixture" aria-labelledby="match-title" aria-busy="true">
+            <div class="fixture-copy">
+                <p class="eyebrow" id="fixture-state">Match tickets</p>
+                <h1 id="match-title"><span id="home-team">Match</span> <span class="versus" id="versus" hidden>vs</span> <span id="away-team">preview</span></h1>
+                <p class="fixture-meta" id="fixture-meta" role="status">Loading the fixture…</p>
+            </div>
+            <div class="fixture-badges">
+                <span id="home-mark"></span>
+                <span class="fixture-divider" aria-hidden="true"></span>
+                <span id="away-mark"></span>
+            </div>
+        </section>
+
+        <section id="stadium" class="stadium-section" aria-labelledby="stadium-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow" id="venue-label"></p>
+                    <h2 id="stadium-title">Find your view</h2>
+                </div>
+            </div>
+            <div class="stadium-layout">
+                <div class="viewer">
+                    <div id="stadium-viewport" class="viewport" data-view="overview" data-renderer="loading">
+                        <div class="scene-fallback" aria-hidden="true">
+                            <div class="fallback-map"><span class="map-west">West</span><span class="map-east">East</span><span class="map-north">North</span><span class="map-south">South</span><div class="fallback-pitch"><span></span></div></div>
+                        </div>
+                        <div id="stadium-canvas" class="canvas-mount"></div>
+                        <div class="viewer-top">
+                            <span id="view-label" class="view-label">Stadium overview</span>
+                            <div class="viewer-actions">
+                                <button id="play-tunnel" type="button" class="overview-button tunnel-button" hidden><span aria-hidden="true">▷</span> Walk the tunnel</button>
+                                <button id="overview" type="button" class="overview-button" hidden>Overhead view</button>
+                            </div>
+                        </div>
+                        <div class="viewer-bottom" id="viewer-hint" role="status">Loading the 3D model…</div>
+                    </div>
+                </div>
+                <aside class="stand-panel" aria-labelledby="stands-title">
+                    <h3 id="stands-title">Choose a stand</h3>
+                    <p class="stand-intro">Preview the pitch from any section.</p>
+                    <div class="stands" id="categories" role="group" aria-label="Ticket categories"></div>
+                    <p class="selection-note" id="selection-note" aria-live="polite">Prices are per ticket.</p>
+                    <button type="button" class="button reserve-button" id="reserve-action" hidden>Reserve tickets</button>
+                </aside>
+            </div>
+        </section>
+
+        <section id="workspace" class="workflow-section" aria-labelledby="workspace-title" hidden>
+            <div class="section-heading"><div><p class="eyebrow">My account</p><h2 id="workspace-title">My bookings</h2></div><button class="button secondary compact" id="refresh-bookings" type="button">Refresh</button></div>
+            <p id="booking-status" class="message" role="status"></p>
+            <div class="workflow-grid">
+                <div class="workflow-panel">
+                    <h3>My reservations</h3>
+                    <div id="reservations" class="card-list"></div>
+                </div>
+                <div class="workflow-panel">
+                    <h3>Friend requests</h3>
+                    <div id="authorization-inbox" class="card-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin" class="workflow-section" aria-labelledby="admin-title" hidden>
+            <div class="section-heading"><div><p class="eyebrow">Operations</p><h2 id="admin-title">Match administration</h2></div></div>
+            <p id="admin-status" class="message" role="status"></p>
+            <div class="workflow-panel gateway-tools">
+                <div><h3>Simulated payment gateway</h3><p id="gateway-status" class="muted" role="status">Checking gateway…</p></div>
+                <button class="button secondary compact" id="gateway-toggle" type="button" disabled>Change availability</button>
+            </div>
+            <div class="admin-grid">
+                <form class="workflow-panel field-stack" id="stadium-form">
+                    <h3>Stadiums</h3>
+                    <label>Record<select name="record"></select></label>
+                    <label>Name<input name="name" maxlength="100" required></label>
+                    <label>Location<input name="location" maxlength="100" required></label>
+                    <label>Capacity<input name="capacity" type="number" min="1" step="1" required></label>
+                    <button class="button" type="submit">Save stadium</button>
+                </form>
+                <form class="workflow-panel field-stack" id="match-form">
+                    <h3>Matches</h3>
+                    <label>Record<select name="record"></select></label>
+                    <label>Stadium<select name="stadiumId" required></select></label>
+                    <label>Home team<input name="homeTeam" maxlength="100" required></label>
+                    <label>Away team<input name="awayTeam" maxlength="100" required></label>
+                    <label>Published at · Cairo time<input name="publishedAt" type="datetime-local" required></label>
+                    <label>Tickets available · Cairo time<input name="releaseAt" type="datetime-local" required></label>
+                    <label>Kickoff · Cairo time<input name="kickoffAt" type="datetime-local" required></label>
+                    <button class="button" type="submit">Save match</button>
+                </form>
+                <form class="workflow-panel field-stack" id="category-form">
+                    <h3>Ticket categories</h3>
+                    <label>Match<select name="matchId" required></select></label>
+                    <label>Record<select name="record"></select></label>
+                    <label>Mapped stand<select name="standKey" required><option value="west">West</option><option value="east">East</option><option value="north">North</option><option value="south">South</option></select></label>
+                    <label>Category name<input name="name" maxlength="100" required></label>
+                    <label>Price (EGP)<input name="priceEgp" type="number" min="0" step="0.01" required></label>
+                    <label>Capacity<input name="capacity" type="number" min="1" step="1" required></label>
+                    <button class="button" type="submit">Save category</button>
+                </form>
+            </div>
+        </section>
+        </div>
+    </main>
+
+    <footer class="site-frame site-footer">
+        <span class="footer-name">FANZONE</span>
+        <span>FanZone</span>
+    </footer>
+
+    <dialog id="account-dialog" aria-labelledby="account-dialog-title">
+        <div class="dialog-content">
+            <div class="dialog-heading">
+                <div><p class="eyebrow">FanZone account</p><h2 id="account-dialog-title">Sign in</h2></div>
+                <form method="dialog"><button class="button compact secondary" type="submit">Close</button></form>
+            </div>
+            <div class="dialog-tabs"><button class="button compact secondary" type="button" id="show-login">Sign in</button><button class="button compact secondary" type="button" id="show-register">Register</button></div>
+            <p id="auth-status" class="message" role="status"></p>
+            <form id="login-form" method="post" class="field-stack">
+                <label>Email<input name="email" type="email" autocomplete="username" required></label>
+                <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+                <button class="button" type="submit">Sign in</button>
+            </form>
+            <form id="register-form" method="post" class="field-stack" hidden>
+                <label>Full name<input name="fullName" maxlength="150" autocomplete="name" required></label>
+                <label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+                <label>Mobile number<input name="phone" type="tel" maxlength="30" autocomplete="tel" required></label>
+                <label>Identity document type<select name="identityType" required><option value="NATIONAL_ID">National ID</option><option value="PASSPORT">Passport</option></select></label>
+                <label><span id="identity-label">National ID number</span><input name="identityNumber" maxlength="14" pattern="[0-9]{14}" inputmode="numeric" aria-describedby="identity-hint" required></label>
+                <p class="muted" id="identity-hint">Use a synthetic 14-digit national ID for this demonstration.</p>
+                <label>Password<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+                <label>Confirm password<input name="confirmPassword" type="password" maxlength="128" autocomplete="new-password" required></label>
+                <button class="button" type="submit">Create account</button>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog id="hold-dialog" aria-labelledby="hold-dialog-title">
+        <div class="dialog-content">
+            <div class="dialog-heading">
+                <div><p class="eyebrow">Your matchday</p><h2 id="hold-dialog-title">Reserve tickets</h2></div>
+                <form method="dialog"><button class="button compact secondary" type="submit">Close</button></form>
+            </div>
+            <p id="hold-summary"></p>
+            <label class="checkbox"><input type="checkbox" id="include-self" checked> Include my ticket</label>
+            <form id="friend-form" method="post" class="friend-form">
+                <label>Friend’s registered email<input name="email" type="email" required></label>
+                <button class="button secondary" type="submit">Add friend</button>
+            </form>
+            <ul id="selected-holders" class="card-list"></ul>
+            <p id="hold-total"></p>
+            <p id="hold-status" class="message" role="status"></p>
+            <button id="confirm-hold" class="button" type="button">Hold for 10 minutes</button>
+        </div>
+    </dialog>
+</body>
+</html>
