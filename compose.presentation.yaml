@@ -1,0 +1,9 @@
+services:
+  account:
+    volumes:
+      - type: bind
+        source: "${LOCALAPPDATA:?}/FanZone/private/accounts.json"
+        target: /run/fanzone/accounts.json
+        read_only: true
+        bind:
+          create_host_path: false
