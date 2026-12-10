@@ -1,0 +1,11 @@
+{
+  "password": "123456789",
+  "fans": [
+    { "name": "Demo Buyer", "email": "buyer@fanzone.test" },
+    { "name": "Demo Friend", "email": "friend@fanzone.test" },
+    { "name": "Demo Fan Three", "email": "fan3@fanzone.test" },
+    { "name": "Demo Fan Four", "email": "fan4@fanzone.test" },
+    { "name": "Demo Fan Five", "email": "fan5@fanzone.test" },
+    { "name": "Demo Fan Six", "email": "fan6@fanzone.test" }
+  ]
+}
