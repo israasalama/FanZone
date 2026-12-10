@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FanZone | Gate Worker dashboard</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/journey.css">
+    <script type="module" src="/gate.js"></script>
+</head>
+<body>
+    <header class="site-header"><div class="site-frame header-inner">
+        <a class="brand" href="/" aria-label="FanZone home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-word">FAN<span>ZONE</span></span></a>
+        <nav id="gate-session" class="header-nav" aria-label="Gate Worker account" hidden>
+            <span class="account-label" id="gate-worker"></span>
+            <button class="button compact secondary" id="gate-sign-out" type="button">Sign out</button>
+        </nav>
+    </div></header>
+    <main class="site-frame journey gate-page">
+        <p class="eyebrow">Stadium operations</p>
+        <h1>Gate Worker dashboard</h1>
+        <p id="gate-access" class="muted" role="status">Checking your session…</p>
+        <a id="gate-return" class="back-link" href="/" hidden>Back to FanZone</a>
+        <div id="gate-operations" hidden>
+        <div class="journey-grid gate-grid">
+            <section class="journey-panel">
+                <h2>Station connection</h2>
+                <form id="gate-connect" method="post" class="field-stack">
+                    <label>Gate<select name="gate"><option value="gate-a">Gate A</option><option value="gate-b">Gate B</option></select></label>
+                    <label>Gate key<input name="key" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+                    <button class="button" type="submit" disabled>Connect and load feed</button>
+                </form>
+                <div id="gate-controls" hidden>
+                    <p class="muted" id="gate-freshness"></p>
+                    <p class="muted" id="gate-queue"></p>
+                    <button class="button secondary compact" id="gate-mode" type="button">Switch offline</button>
+                </div>
+                <p id="gate-error" class="message message-inline" role="alert"></p>
+            </section>
+            <section class="journey-panel gate-scanner">
+                <h2>Validate ticket</h2>
+                <p id="gate-result" class="journey-state" data-state="neutral" role="status">Waiting for a scan.</p>
+                <form id="gate-scan" method="post" class="field-stack">
+                    <label>Match<select name="match" required disabled><option value="">Connect a gate first</option></select></label>
+                    <label>Signed QR payload<textarea name="payload" rows="4" maxlength="1500" required placeholder="Paste the payload from My tickets"></textarea></label>
+                    <button class="button" type="submit" disabled>Scan ticket</button>
+                </form>
+            </section>
+        </div>
+        <section id="gate-log" class="journey-panel gate-log" hidden>
+            <h2>Validation history</h2>
+            <p id="gate-summary" class="muted"></p>
+            <p id="gate-alert" class="journey-state" data-state="bad" role="status" hidden>Staff alert · repeated rejected scans at this gate.</p>
+            <ul id="gate-audit" class="audit-list"></ul>
+        </section>
+        </div>
+    </main>
+</body>
+</html>

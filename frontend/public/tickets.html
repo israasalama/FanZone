@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FanZone | My Tickets</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/journey.css">
+    <script type="module" src="/tickets.js"></script>
+</head>
+<body>
+    <header class="site-header"><div class="site-frame header-inner">
+        <a class="brand" href="/" aria-label="FanZone home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-word">FAN<span>ZONE</span></span></a>
+        <nav class="header-nav" aria-label="FanZone"><a href="/#workspace">My bookings</a></nav>
+    </div></header>
+    <main class="site-frame journey ticket-page">
+        <p class="eyebrow">Matchday passes</p>
+        <div class="section-heading"><h1>My tickets</h1><button id="ticket-refresh" type="button" class="button secondary compact">Refresh</button></div>
+        <p id="tickets-status" class="message" role="status">Checking your tickets…</p>
+        <a id="tickets-sign-in" class="button" href="/?signin" hidden>Sign in to FanZone</a>
+        <div id="ticket-list" class="ticket-list"></div>
+    </main>
+</body>
+</html>
