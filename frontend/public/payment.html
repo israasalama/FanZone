@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FanZone | Payment</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/journey.css">
+    <script type="module" src="/payment.js"></script>
+</head>
+<body>
+    <header class="site-header"><div class="site-frame header-inner">
+        <a class="brand" href="/" aria-label="FanZone home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-word">FAN<span>ZONE</span></span></a>
+        <nav class="header-nav" aria-label="FanZone"><a href="/#workspace">My bookings</a><a href="/tickets.html">My tickets</a></nav>
+    </div></header>
+    <main class="site-frame journey">
+        <p class="eyebrow">Checkout</p>
+        <h1>Complete your booking</h1>
+        <div class="journey-grid">
+            <section class="journey-panel payment-order" aria-labelledby="order-title">
+                <div class="order-cover"><p class="eyebrow" id="order-title">Order summary</p>
+                    <p id="payment-fixture" class="journey-fixture">Loading reservation…</p></div>
+                <dl class="journey-facts order-facts"><div><dt>Booking reference</dt><dd id="payment-ref">—</dd></div>
+                <div class="order-total"><dt>Booking total</dt><dd id="payment-amount">—</dd></div></dl>
+            </section>
+            <section class="journey-panel payment-gateway" aria-labelledby="gateway-title">
+                <h2 id="gateway-title">Payment</h2>
+                <p class="muted">Demo checkout — no real charges.</p>
+                <div class="gateway-actions" id="payment-actions" hidden>
+                    <button class="button" data-scenario="SUCCEEDED" type="button">Approve payment</button>
+                    <button class="button secondary" data-scenario="FAILED" type="button">Decline payment</button>
+                    <button class="button secondary" data-scenario="PENDING" type="button">Delay payment result</button>
+                </div>
+                <p id="payment-state" class="journey-state" data-state="pending" role="status">Checking payment…</p>
+                <p id="payment-error" class="message" role="alert"></p>
+                <div class="card-actions"><a id="payment-tickets" class="button" href="/tickets.html" hidden>View my tickets</a>
+                    <a class="back-link" href="/#workspace"><span aria-hidden="true">←</span> Back to bookings</a></div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
